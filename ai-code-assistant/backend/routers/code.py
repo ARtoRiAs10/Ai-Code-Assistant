@@ -1,12 +1,16 @@
-from fastapi import APIRouter, HTTPException, Depends
-from models.schemas import (
-    CodeAnalysisRequest, CodeAnalysisResponse,
-    LanguageDetectionRequest, LanguageDetectionResponse,
-    ConversationRequest
-)
-from services.openrouter import analyze_code, detect_language_ai, detect_language
-from database.db import get_db, insert_history
 import uuid
+
+from fastapi import APIRouter, Depends, HTTPException
+
+from database.db import get_db, insert_history
+from models.schemas import (
+    CodeAnalysisRequest,
+    CodeAnalysisResponse,
+    ConversationRequest,
+    LanguageDetectionRequest,
+    LanguageDetectionResponse,
+)
+from services.openrouter import analyze_code, detect_language, detect_language_ai
 
 router = APIRouter()
 
@@ -50,8 +54,8 @@ async def analyze_code_endpoint(request: CodeAnalysisRequest, db=Depends(get_db)
 
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Analysis failed: {str(e)}")
+    except (OSError, RuntimeError):
+        raise HTTPException(status_code=502, detail="Upstream analysis failed")
 
 
 @router.post("/detect-language", response_model=LanguageDetectionResponse)
@@ -63,7 +67,7 @@ async def detect_language_endpoint(request: LanguageDetectionRequest):
             language=result.get("language", "unknown"),
             confidence=result.get("confidence", "low"),
         )
-    except Exception:
+    except (OSError, ValueError, RuntimeError):
         # Fallback to heuristic detection
         language = detect_language(request.code)
         return LanguageDetectionResponse(language=language, confidence="medium")
@@ -114,5 +118,5 @@ async def conversation_endpoint(request: ConversationRequest, db=Depends(get_db)
 
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Conversation failed: {str(e)}")
+    except (OSError, RuntimeError):
+        raise HTTPException(status_code=502, detail="Upstream analysis failed")

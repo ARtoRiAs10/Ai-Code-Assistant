@@ -1,0 +1,8 @@
+[tool.ruff]
+line-length = 120
+# B008 (Depends() in defaults) is the idiomatic FastAPI pattern — not a bug here.
+[tool.ruff.lint]
+ignore = ["B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

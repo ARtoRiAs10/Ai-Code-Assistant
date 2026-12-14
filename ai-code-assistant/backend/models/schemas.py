@@ -1,24 +1,24 @@
-from pydantic import BaseModel
-from typing import Optional, List
 from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class CodeAnalysisRequest(BaseModel):
-    code: str
-    question: str
-    language: Optional[str] = None
-    session_id: Optional[str] = None
+    code: str = Field(min_length=1, max_length=20000)
+    question: str = Field(min_length=1, max_length=2000)
+    language: str | None = None
+    session_id: str | None = None
 
 
 class CodeAnalysisResponse(BaseModel):
     answer: str
     detected_language: str
     session_id: str
-    tokens_used: Optional[int] = None
+    tokens_used: int | None = None
 
 
 class LanguageDetectionRequest(BaseModel):
-    code: str
+    code: str = Field(min_length=1, max_length=20000)
 
 
 class LanguageDetectionResponse(BaseModel):
@@ -35,22 +35,21 @@ class HistoryItem(BaseModel):
     detected_language: str
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class HistoryListResponse(BaseModel):
-    items: List[HistoryItem]
+    items: list[HistoryItem]
     total: int
 
 
 class ConversationMessage(BaseModel):
     role: str  # "user" or "assistant"
-    content: str
+    content: str = Field(min_length=1, max_length=4000)
 
 
 class ConversationRequest(BaseModel):
-    code: str
-    messages: List[ConversationMessage]
-    language: Optional[str] = None
-    session_id: Optional[str] = None
+    code: str = Field(min_length=1, max_length=20000)
+    messages: list[ConversationMessage] = Field(min_length=1, max_length=20)
+    language: str | None = None
+    session_id: str | None = None

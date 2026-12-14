@@ -1,5 +1,6 @@
-import aiosqlite
 import os
+
+import aiosqlite
 
 DB_PATH = os.getenv("DB_PATH", "./code_assistant.db")
 
@@ -45,7 +46,7 @@ async def insert_history(db, session_id: str, code_snippet: str, question: str, 
     return cursor.lastrowid
 
 
-async def fetch_history(db, limit: int = 50, offset: int = 0, session_id: str = None):
+async def fetch_history(db, limit: int = 50, offset: int = 0, session_id: str | None = None):
     if session_id:
         cursor = await db.execute(
             "SELECT * FROM code_history WHERE session_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?",
@@ -60,7 +61,7 @@ async def fetch_history(db, limit: int = 50, offset: int = 0, session_id: str = 
     return [dict(row) for row in rows]
 
 
-async def fetch_history_count(db, session_id: str = None):
+async def fetch_history_count(db, session_id: str | None = None):
     if session_id:
         cursor = await db.execute(
             "SELECT COUNT(*) as cnt FROM code_history WHERE session_id = ?",

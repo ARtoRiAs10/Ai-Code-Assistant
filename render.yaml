@@ -1,0 +1,31 @@
+# Deploy fit: backend (Docker web service) + frontend (Docker web service)
+# on Render free/starter tiers; or frontend on Vercel with BACKEND_URL set.
+# Set OPENROUTER_API_KEY (free) + HISTORY_ADMIN_TOKEN as Render secrets — never in git.
+services:
+  - type: web
+    name: ai-code-assistant-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    envVars:
+      - key: AI_MODEL
+        value: openrouter/free
+      - key: ENVIRONMENT
+        value: production
+      - key: DB_PATH
+        value: /data/code_assistant.db
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false  # e.g. https://<frontend>.onrender.com
+      - key: HISTORY_ADMIN_TOKEN
+        sync: false
+  - type: web
+    name: ai-code-assistant-frontend
+    runtime: docker
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    envVars:
+      - key: BACKEND_URL
+        value: https://ai-code-assistant-backend.onrender.com

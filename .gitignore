@@ -1,1 +1,11 @@
-*.tsbuildinfo
+.env
+**/.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+*.db
+node_modules/
+.next/
+frontend/tsconfig.tsbuildinfo
